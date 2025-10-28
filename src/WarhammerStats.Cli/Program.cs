@@ -1,5 +1,6 @@
 ﻿using System.CommandLine;
 using WarhammerStats.Core;
+using Microsoft.EntityFrameworkCore;
 
 var rootCommand = new RootCommand("Warhammer Stats CLI");
 
@@ -18,6 +19,29 @@ versionCommand.SetHandler(() =>
     Console.WriteLine($"WarhammerStats CLI v{VersionInfo.Current}");
 });
 
+// Check database detection
+
+var dbTestCommand = new Command("db-test", "check database connection");
+
+dbTestCommand.SetHandler(async () =>
+{
+    try
+    {
+        using var context = new WarhammerContext();
+        var canConnect = await context.Database.CanConnectAsync();
+
+        if (canConnect)
+            Console.WriteLine("Successfully connected to the database");
+        else
+            Console.WriteLine("Failed to connect to the database");
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"Error: {ex.Message}");
+    }
+});
+
+
 //update units command
 
 var updateUnitsCommand = new Command("update-units", "Extract all units from munitorum field manual(pdf) and update database");
@@ -30,7 +54,7 @@ updateUnitsCommand.SetHandler((string pdfPath) =>
     var units = parser.ExtractUnits(pdfPath);
 
     Console.WriteLine("Units found in PDF:");
-    foreach(var unit in units)
+    foreach (var unit in units)
     {
         Console.WriteLine($"- {unit}");
     }
@@ -39,6 +63,7 @@ updateUnitsCommand.SetHandler((string pdfPath) =>
 
 
 rootCommand.AddCommand(statusCommand);
+rootCommand.AddCommand(dbTestCommand);
 rootCommand.AddCommand(versionCommand);
 rootCommand.Add(updateUnitsCommand);
 
