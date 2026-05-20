@@ -1,5 +1,6 @@
 ﻿using System.CommandLine;
 using WarhammerStats.Core;
+using WarhammerStats.Core.Data;
 using Microsoft.EntityFrameworkCore;
 
 var rootCommand = new RootCommand("Warhammer Stats CLI");
